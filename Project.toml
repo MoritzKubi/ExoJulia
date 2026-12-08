@@ -1,0 +1,7 @@
+name = "ExoJulia"
+uuid = "3822f04f-90a4-431e-b5bc-41154dcfbfdf"
+authors = ["Moritz Kubitschek moritz.kubitschek130903@gmail.com"]
+version = "1.0.0-DEV"
+
+[compat]
+julia = "1.13.3"
