@@ -1,7 +1,19 @@
 name = "ExoJulia"
 uuid = "3822f04f-90a4-431e-b5bc-41154dcfbfdf"
-authors = ["Moritz Kubitschek moritz.kubitschek130903@gmail.com"]
 version = "1.0.0-DEV"
+authors = ["Moritz Kubitschek moritz.kubitschek130903@gmail.com"]
+
+[deps]
+CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
+DataFrames = "a93c6f00-e57d-5684-b7b6-d8193f3e46c0"
+FITSIO = "525bcba6-941b-5504-bd06-fd0dc1a4d2eb"
+HTTP = "cd3eb016-35fb-5094-929b-558a96fad6f3"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
 
 [compat]
+CSV = "1.3.0"
+DataFrames = "1.8.3"
+FITSIO = "0.17.5"
+HTTP = "2.17.1"
+JSON = "1.13.4"
 julia = "1.13.3"
