@@ -4,3 +4,6 @@ ExoJulia = "3822f04f-90a4-431e-b5bc-41154dcfbfdf"
 
 [sources]
 ExoJulia = {path = ".."}
+
+[compat]
+Documenter = "1.20.0"
