@@ -1,4 +1,4 @@
-using ExoJulia.MAST_interact
+using ExoJulia.MAST_interact, ExoJulia.MAST_loadData
 
 ### work in progress workflow ###
 
@@ -22,28 +22,20 @@ using ExoJulia.MAST_interact
 ### for now we only want to plot the lc.
 
 
-# create request for sector (in this case around Vega)
-request = MAST_create_request(279.23474, 38.7837, 0.05)     # around Vega
 
-# send request to MAST
-response = MAST_request(request)
+### search CTL Catalog for availiable targets ###
 
-# get the availiable observations in this sector
-observations = response["data"]
+request_ctl = MAST_create_request(Teff=[5000,6000], Tmag=[5,8], rad=[0.8,1.2], page=1, pagesize=100)
+response_ctl = MAST_request(request_ctl) # response_ctl["data"]: Vector with availiable targets for search parameters
 
-# retrive obsids for avaliable observations
-obsids = [obj["obsid"] for obj in observations]
+ID_list = MAST_get_TICid(response_ctl)
 
-products = []
 
-# send request to get availiable products for each observation
-for i in obsids
-    req = MAST_interact.MAST_create_request(i)
-    resp = MAST_interact.MAST_request(req)
-    push!(products, resp["data"])
-end
 
-# show the availiable products 
-for product in Iterators.flatten(products)
-    println(product["productFilename"], " | ", product["productSubGroupDescription"])
-end
+
+### find availiable lightcurves ###
+
+TICid_request = MAST_create_request(TICid=ID_list)
+TICid_response = MAST_request(TICid_request)
+
+LC_list = MAST_get_Lightcurves(TICid_response)

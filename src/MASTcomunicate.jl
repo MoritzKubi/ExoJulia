@@ -28,7 +28,7 @@ module MAST_interact
             MAST_URL,
             header,
             "request=" * HTTP.escapeuri(JSON_request);
-            readtimeout = 240
+            request_timeout = 240
         )
 
         return JSON.parse(String(JSON_response.body))
@@ -41,8 +41,8 @@ module MAST_interact
     
     This is a function with n methodes:
         - MAST_create_request(ra::Float64, dec::Float64, radius::Float64)
-        - MAST_create_request(TICid::String)
-        - MAST_create_request(obsid)
+        - MAST_create_request(; TICid=nothing, obsid=nothing)
+        - MAST_create_request(; Teff=nothing, Tmag=nothing, rad=nothing, page=nothing, pagesize=nothing)
     """
     function MAST_create_request(ra::Float64, dec::Float64, radius::Float64)
         return Dict(
@@ -65,37 +65,88 @@ module MAST_interact
         )
     end
 
-    function MAST_create_request(TICid::String)
-        return Dict(
-            "service" => "Mast.Caom.Filtered",
-            "params" => Dict(
-                "columns" => "*",
-                "filters" => [
-                    Dict(
-                        "paramName" => "target_name",
-                        "values" => [TICid]
-                    ),
-                    Dict(
-                        "paramName" => "obs_collection",
-                        "values" => ["TESS"]
-                    ),
-                    Dict(
-                        "paramName" => "dataproduct_type",
-                        "values" => ["TIMESERIES"]
-                    ),
-                ],
-            ),
-            "format" => "json"
-        )
-    end
+    function MAST_create_request(
+        ; TICid::Union{AbstractVector, String, Nothing}=nothing,
+        obsid::Union{String, Nothing}=nothing, 
+        Teff=nothing,
+        Tmag=nothing,
+        rad=nothing,
+        page=nothing,
+        pagesize=nothing)
 
-    function MAST_create_request(obsid)
+        filters = []
+
+        if !isnothing(TICid) || !isnothing(obsid)
+
+            # Error handling
+            if !isnothing(TICid) && !isnothing(obsid)
+                throw(ArgumentError("Specify either TICid or obsid, not both"))
+            end
+
+            # TIC id request
+            if !isnothing(TICid)
+
+                return Dict(
+                    "service" => "Mast.Caom.Filtered",
+                    "params" => Dict(
+                        "columns" => "*",
+                        "filters" => [
+                            Dict(
+                                "paramName" => "target_name",
+                                "values" => TICid
+                            ),
+                            Dict(
+                                "paramName" => "obs_collection",
+                                "values" => ["TESS"]
+                            ),
+                            Dict(
+                                "paramName" => "dataproduct_type",
+                                "values" => ["TIMESERIES"]
+                            ),
+                        ],
+                    ),
+                    "format" => "json"
+                )
+
+            # Observation request    
+            elseif !isnothing(obsid)
+
+                return Dict(
+                            "service" => "Mast.Caom.Products",
+                            "params" => Dict(
+                                "obsid" => obsid
+                            ),
+                            "format" => "json"
+                        )    
+            end
+        end
+
+        # Catalog request
+        for (name, value) in [
+            ("Teff", Teff),
+            ("Tmag", Tmag),
+            ("rad", rad)]
+
+            if !isnothing(value)
+                push!(
+                    filters,
+                    Dict(
+                        "paramName" => name,
+                        "values" => [Dict("min" => value[1], "max" => value[2])]
+                    )
+                )
+            end
+        end
+        
         return Dict(
-            "service" => "Mast.Caom.Products",
+            "service" => "Mast.Catalogs.Filtered.Ctl.Rows",
             "params" => Dict(
-                "obsid" => obsid
+                "columns" => "ID,ra,dec,Tmag,Teff,rad",
+                "filters" => filters
             ),
-            "format" => "json"
-        )    
+            "format" => "json",
+            "page" => page,
+            "pagesize" => pagesize
+        )
     end
 end
